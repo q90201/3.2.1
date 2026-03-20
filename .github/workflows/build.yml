@@ -1,45 +1,38 @@
-name: Build Loop 3.2.1 (No Sign + Medtrum/Dana + Nightscout)
+name: Build Loop 3.2.1 (No Sign)
 on:
   push:
     branches: [ main ]
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: macos-12
     steps:
-      - name: 拉取代码（含所有子模块）
+      - name: Checkout
         uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
+          submodules: true
 
-      - name: 创建构建目录
-        run: mkdir -p build
-
-      - name: 编译 Loop 3.2.1（无签名）
+      - name: Build
         run: |
-          xcodebuild clean archive \
-            -project Loop.xcodeproj \
+          xcodebuild clean archive -project Loop.xcodeproj \
             -scheme Loop \
             -configuration Release \
             -archivePath build/Loop.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            PROVISIONING_PROFILE_SPECIFIER=""
+            CODE_SIGNING_ALLOWED=NO
 
-      - name: 导出无签名 IPA
+      - name: Export IPA
         run: |
           xcodebuild -exportArchive \
             -archivePath build/Loop.xcarchive \
             -exportPath build \
-            -exportOptionsPlist <(echo '{"method":"development","signingStyle":"manual","compileBitcode":false}') \
+            -exportOptionsPlist <(echo '{"method":"development"}') \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO
 
-      - name: 上传 IPA 供下载
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-3.2.1-Medtrum-Dana-Nightscout-NoSign
+          name: Loop-3.2.1-NoSign
           path: build/Loop.ipa
-          if-no-files-found: error
