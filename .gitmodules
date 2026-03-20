@@ -1,0 +1,3 @@
+[submodule "NightscoutRemoteCGM"]
+	path = NightscoutRemoteCGM
+	url = https://github.com/LoopKit/NightscoutRemoteCGM.git
