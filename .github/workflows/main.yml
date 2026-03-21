@@ -13,11 +13,12 @@ jobs:
           submodules: true
           fetch-depth: 0
 
-      # 👇 删掉两处错误的 import LoopKit
+      # 👇 删除所有 3 处错误 import
       - name: Remove all invalid LoopKit imports
         run: |
           sed -i '' '9d' LoopCore/LoopSettings.swift
           sed -i '' '10d' LoopCore/LoopCoreConstants.swift
+          sed -i '' '8d' LoopCore/PersistenceController.swift
 
       - name: Build
         run: |
