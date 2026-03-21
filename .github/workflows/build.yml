@@ -1,25 +1,27 @@
 name: Build Loop
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]  # 🔥 改成你的分支：master
 
 jobs:
   build:
     runs-on: macos-latest
     steps:
-      - name: Checkout code
+      - name: Checkout code + 拉取所有子模块（LoopKit自动下载）
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 0
 
-      # 🔥 终极修复：直接删除报错的 import 语句（让编译通过）
-      - name: 绕过 LoopKit 依赖（编译急救）
+      - name: 解析 Swift Package 依赖
         run: |
-          sed -i '' '9s/import LoopKit//' LoopCore/LoopSettings.swift
+          xcodebuild -workspace Loop.xcworkspace -scheme Loop -resolvePackageDependencies
 
-      # 🔥 正常编译
-      - name: 构建 Loop
+      - name: 清理缓存
+        run: |
+          rm -rf ~/Library/Developer/Xcode/DerivedData
+
+      - name: 开始正式构建 Loop
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
