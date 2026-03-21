@@ -16,18 +16,19 @@ jobs:
       - name: Clean Derived Data
         run: rm -rf ~/Library/Developer/Xcode/DerivedData
 
-      - name: Setup Xcode 14.3.1 (Stable for Loop 3.2.1)
+      - name: Setup Xcode 15.0.1 (Available on macos-14)
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '14.3.1'
+          xcode-version: '15.0.1'
 
-      - name: Build and Archive
+      - name: Build and Archive (Swift 5 Compatibility)
         run: |
           xcodebuild clean archive -project Loop.xcodeproj \
             -scheme Loop \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath build/Loop.xcarchive \
+            SWIFT_VERSION=5.0 \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
