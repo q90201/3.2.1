@@ -1,4 +1,4 @@
-name: Build Loop 3.2.1
+name: Build Loop
 on:
   push:
     branches: [ main ]
@@ -20,11 +20,10 @@ jobs:
             -scheme Loop \
             -configuration Release \
             -destination generic/platform=iOS \
-            -derivedDataPath ./Build \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-3.2.1
-          path: ./Build/Build/Products/Release-iphoneos/
+          name: Build
+          path: Build/Products/Release-iphoneos/
