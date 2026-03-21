@@ -9,15 +9,18 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          submodules: false  # 关闭会报错的子模块
 
-      # 直接下载依赖，不需要任何登录
-      - name: Get LoopKit & LoopUI
+      # 👇 最强方案：直接下载 ZIP，完全绕过 git 认证！
+      - name: 下载 LoopKit
         run: |
           cd ..
-          git clone https://github.com/LoopKit/LoopKit.git --depth 1
-          git clone https://github.com/LoopKit/LoopUI.git --depth 1
+          curl -L https://github.com/LoopKit/LoopKit/archive/refs/heads/main.zip -o loopkit.zip
+          unzip -q loopkit.zip
+          mv LoopKit-main LoopKit
+
+          curl -L https://github.com/LoopKit/LoopUI/archive/refs/heads/main.zip -o loopui.zip
+          unzip -q loopui.zip
+          mv LoopUI-main LoopUI
           cd -
 
       - name: Build
