@@ -21,7 +21,7 @@ jobs:
         with:
           xcode-version: '15.0.1'
 
-      - name: Build and Archive Loop (Auto Dependencies)
+      - name: Build and Archive Loop
         run: |
           xcodebuild clean archive \
             -project Loop.xcodeproj \
