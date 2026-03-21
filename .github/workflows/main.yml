@@ -13,16 +13,18 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Get LoopKit
-        run: git clone https://github.com/LoopKit/LoopKit.git ../LoopKit
+      - name: 修复子模块路径（关键！）
+        run: |
+          git submodule update --init --recursive
+          cd ..
+          git clone https://github.com/LoopKit/LoopKit.git
+          git clone https://github.com/LoopKit/LoopUI.git
+          cd -
 
-      - name: Resolve Dependencies
-        run: xcodebuild -workspace Loop.xcworkspace -scheme Loop -resolvePackageDependencies
-
-      - name: Clean Derived Data
+      - name: 清理缓存
         run: rm -rf ~/Library/Developer/Xcode/DerivedData
 
-      - name: Build Loop
+      - name: 开始构建
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
