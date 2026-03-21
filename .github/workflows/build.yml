@@ -10,13 +10,8 @@ jobs:
       - name: Checkout code WITH SUBMODULES
         uses: actions/checkout@v4
         with:
-          submodules: recursive  # 👈 关键！拉取 LoopKit 等所有子模块
+          submodules: recursive  # 必选：拉取 LoopKit 子模块
           fetch-depth: 0
-
-      - name: Set Xcode 16.1
-        uses: maxim-lovanov/setup-xcode@v1
-        with:
-          xcode-version: '16.1'
 
       - name: Build Loop
         run: |
