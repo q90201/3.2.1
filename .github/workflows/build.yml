@@ -10,11 +10,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
-          submodules: true
-      
-      # 👇 修复权限 + 正确克隆公开仓库（绝对不报错128）
-      - name: Clone dependencies safely
+
+      # 👇 【关键】清理旧文件，防止冲突
+      - name: Clean old directories
+        run: |
+          rm -rf LoopKit CGMKit OmniKit RileyLinkKit
+
+      # 👇 【稳定克隆】公开仓库，无权限问题
+      - name: Clone dependencies
         run: |
           git clone https://github.com/LoopKit/LoopKit.git --depth 1
           git clone https://github.com/LoopKit/CGMKit.git --depth 1
