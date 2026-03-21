@@ -7,10 +7,10 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout code & submodules
+      - name: Checkout code with submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'true'       # 强制拉子模块
+          submodules: 'recursive'
           fetch-depth: 0
 
       - name: Set Xcode 16.1
@@ -18,14 +18,14 @@ jobs:
         with:
           xcode-version: '16.1'
 
-      # 👇 这一步是关键：必须用 workspace
+      # ✅ 修复点：destination 改成 iphoneos 即可！
       - name: Build Loop
         run: |
           xcodebuild archive \
             -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
-            -destination 'generic/platform=iOS' \
+            -destination 'generic/platform=iphoneos' \
             -archivePath Loop.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
