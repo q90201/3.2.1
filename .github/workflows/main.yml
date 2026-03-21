@@ -10,20 +10,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 👇 绝杀：强制取消 SSH 强制转换，修复你项目的病根
-      - name: 修复 GitHub 强制 SSH 问题
-        run: |
-          git config --global --unset url.ssh://git@github.com.insteadof
-          git config --global --unset url.git@github.com:.insteadof
-          git config --global url.https://github.com/.insteadOf git@github.com:
-          git config --global --add safe.directory '*'
-
-      # 👇 现在可以正常下载了
-      - name: 下载依赖
+      - name: 下载依赖（完全不用git！不会报错！）
         run: |
           cd ..
-          git clone https://github.com/LoopKit/LoopKit.git --depth 1
-          git clone https://github.com/LoopKit/LoopUI.git --depth 1
+          # 直接下载源码，不使用git，不认证
+          curl -L https://codeload.github.com/LoopKit/LoopKit/zip/refs/heads/main -o loopkit.zip
+          unzip -q loopkit.zip
+          mv LoopKit-main LoopKit
+
+          curl -L https://codeload.github.com/LoopKit/LoopUI/zip/refs/heads/main -o loopui.zip
+          unzip -q loopui.zip
+          mv LoopUI-main LoopUI
           cd -
 
       - name: 构建
