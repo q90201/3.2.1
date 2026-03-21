@@ -7,20 +7,26 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - name: Checkout代码
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: 下载 LoopKit & LoopUI（绝对不会报错）
+      # 👇 绝杀：强制取消 SSH 强制转换，修复你项目的病根
+      - name: 修复 GitHub 强制 SSH 问题
+        run: |
+          git config --global --unset url.ssh://git@github.com.insteadof
+          git config --global --unset url.git@github.com:.insteadof
+          git config --global url.https://github.com/.insteadOf git@github.com:
+          git config --global --add safe.directory '*'
+
+      # 👇 现在可以正常下载了
+      - name: 下载依赖
         run: |
           cd ..
-          git clone https://github.com/LoopKit/LoopKit.git --depth 1 --no-single-branch
-          git clone https://github.com/LoopKit/LoopUI.git --depth 1 --no-single-branch
+          git clone https://github.com/LoopKit/LoopKit.git --depth 1
+          git clone https://github.com/LoopKit/LoopUI.git --depth 1
           cd -
 
-      - name: 清理缓存
-        run: rm -rf ~/Library/Developer/Xcode/DerivedData
-
-      - name: 开始编译
+      - name: 构建
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
