@@ -13,17 +13,15 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: 安装依赖
-        run: |
-          brew install carthage
-          carthage bootstrap --platform iOS --use-xcframeworks
-
-      - name: 构建 Loop（官方正确 Scheme）
+      # 🔥 直接编译，不搞多余依赖，使用 SWIFT_INCLUDE_PATHS 找到 LoopKit
+      - name: 构建 Loop
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
-            -scheme "Loop (Workspace)" \
+            -scheme Loop \
             -configuration Release \
             -destination "generic/platform=iOS" \
             CODE_SIGNING_ALLOWED=NO \
-            SKIP_SELF_VALIDATION=YES
+            SKIP_SELF_VALIDATION=YES \
+            SWIFT_INCLUDE_PATHS=$PWD \
+            HEADER_SEARCH_PATHS=$PWD/LoopKit
