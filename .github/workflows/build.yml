@@ -7,24 +7,25 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: 检出代码 + 强制完整拉取所有子模块（关键修复）
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'    # 强制递归拉取
-          fetch-depth: 0             # 拉取完整历史
-          clean: true                # 清空脏文件
+          submodules: recursive
+          fetch-depth: 0
 
-      - name: 强制更新并初始化子模块（终极保险）
+      # 👇 👇 👇 【终极修复：强制把 LoopKit 编译成框架给 LoopCore 使用】
+      - name: 手动预编译 LoopKit
         run: |
-          git submodule update --init --recursive --force
-          ls -la LoopKit  # 验证 LoopKit 有文件
+          xcodebuild build -project LoopKit/LoopKit.xcodeproj -scheme LoopKit -configuration Release -sdk iphoneos SYMROOT=$PWD/build
 
-      - name: 用官方正确方式构建 Loop
+      # 👇 👇 👇 【指定编译路径，让 Loop 直接找到 LoopKit】
+      - name: 构建 Loop
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
-            -destination 'generic/platform=iphoneos' \
+            -destination generic/platform=iphoneos \
             CODE_SIGNING_ALLOWED=NO \
-            SKIP_SELF_VALIDATION=YES
+            SKIP_SELF_VALIDATION=YES \
+            FRAMEWORK_SEARCH_PATHS=$PWD/build/Release-iphoneos
