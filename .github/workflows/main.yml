@@ -10,16 +10,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          submodules: false  # 👈 强制关闭报错的子模块
-      
-      - name: Build Loop (No Code Sign)
+          submodules: false
+
+      - name: Build with Xcode
         run: |
-          xcodebuild build \
-            -workspace Loop.xcworkspace \
-            -scheme Loop \
-            -configuration Release \
-            -destination generic/platform=iOS \
-            -resolvePackageDependencies \  # 👈 让 Xcode 自己正确下载依赖
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO
+          xcodebuild build -workspace Loop.xcworkspace -scheme Loop -configuration Release -destination generic/platform=iOS -resolvePackageDependencies CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
