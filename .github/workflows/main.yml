@@ -1,4 +1,4 @@
-name: Build Loop
+name: Build Loop 3.2.1
 on:
   push:
     branches: [ main ]
@@ -12,15 +12,23 @@ jobs:
         with:
           submodules: false
 
-      - name: Build with Xcode
+      # 编译 + 生成完整的 App
+      - name: Build and create archive
         run: |
-          xcodebuild build -workspace Loop.xcworkspace -scheme Loop -configuration Release -destination generic/platform=iOS -resolvePackageDependencies CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
+          xcodebuild archive \
+            -workspace Loop.xcworkspace \
+            -scheme Loop \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -archivePath $RUNNER_TEMP/Loop \
+            -resolvePackageDependencies \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
 
-      - name: 上传构建产物
+      # 上传可直接使用的安装包
+      - name: Upload Loop 3.2.1
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-3.2.1-Build
-          path: |
-            ~/Library/Developer/Xcode/DerivedData/Loop-*/Build/Products/Release-iphoneos/*.app
-            ~/Library/Developer/Xcode/DerivedData/Loop-*/Build/Products/Release-iphoneos/*.ipa
-          if-no-files-found: error
+          name: Loop-3.2.1-Archive
+          path: $RUNNER_TEMP/Loop.xcarchive
