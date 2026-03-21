@@ -1,6 +1,7 @@
 name: Build Loop 3.2.1 (No Sign)
 on:
-  workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
   build:
@@ -46,7 +47,7 @@ jobs:
           xcodebuild -exportArchive \
             -archivePath build/Loop.xcarchive \
             -exportPath build \
-            -exportOptionsPlist <(echo '{"method":"ad-hoc","signingStyle":"none"}') \
+            -exportOptionsPlist <(echo '{"method":"ad-hoc","signingStyle":"automatic"}') \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
