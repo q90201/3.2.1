@@ -5,28 +5,32 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-13
     steps:
-      - name: Checkout code
+      - name: 检出代码（递归拉取所有子模块，官方要求）
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: 'recursive'
           fetch-depth: 0
+          persist-credentials: false
 
-      # 🔥 强制修复 LoopKit：删除坏的 → 下载完整可用版本
-      - name: 彻底修复 LoopKit
+      - name: 查看文件结构（验证 LoopKit 存在）
         run: |
-          rm -rf LoopKit
-          git clone https://github.com/LoopKit/LoopKit.git LoopKit
+          ls -la
           ls -la LoopKit
 
-      # 🔥 官方正确构建方式（这是 Loop 官方推荐的唯一命令）
-      - name: 构建 Loop
+      - name: 使用官方正确命令构建（Carthage + 正确 workspace）
         run: |
+          # 安装依赖
+          brew install carthage
+          carthage bootstrap --platform iOS --use-xcframeworks
+          
+          # 官方唯一正确编译命令
           xcodebuild build \
             -workspace Loop.xcworkspace \
-            -scheme Loop \
+            -scheme "Loop (Workspace)" \
             -configuration Release \
-            -destination 'generic/platform=iphoneos' \
+            -destination "generic/platform=iOS" \
             CODE_SIGNING_ALLOWED=NO \
-            SKIP_SELF_VALIDATION=YES
+            SKIP_SELF_VALIDATION=YES \
+            ALLOW_TARGETING_PRESET_OS=YES
