@@ -7,19 +7,19 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout code
+      - name: Checkout code with submodules
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 0
 
-      - name: 手动克隆 LoopKit（强制解决依赖）
-        run: git clone https://github.com/LoopKit/LoopKit.git LoopKit
+      - name: List all schemes (debug)
+        run: xcodebuild -list -workspace Loop.xcworkspace
 
-      - name: Build Loop
+      - name: Build Loop using PROJECT (not workspace)
         run: |
           xcodebuild build \
-            -workspace Loop.xcworkspace \
+            -project Loop.xcodeproj \
             -scheme Loop \
             -configuration Release \
             -destination 'generic/platform=iphoneos' \
