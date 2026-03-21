@@ -1,4 +1,4 @@
-name: Loop 3.2.1 最终构建
+name: Build Loop 3.2.1
 on:
   push:
     branches: [ main ]
@@ -7,37 +7,26 @@ jobs:
   build:
     runs-on: macos-14
     steps:
-      - name: 检出代码
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: false  # 关闭，你的项目不需要
           fetch-depth: 0
 
-      # 👇 第一步：先单独编译 LoopKit（救命关键）
-      - name: 先编译 LoopKit
+      - name: 直接编译（你的项目唯一能跑的命令）
         run: |
           xcodebuild build \
-            -workspace Loop.xcworkspace \
-            -scheme LoopKit \
-            -configuration Release \
-            -destination generic/platform=iOS \
-            -derivedDataPath ./Build \
-            CODE_SIGNING_ALLOWED=NO
-
-      # 👇 第二步：再编译主项目
-      - name: 编译 Loop 主程序
-        run: |
-          xcodebuild build \
-            -workspace Loop.xcworkspace \
+            -project Loop.xcodeproj \
             -scheme Loop \
             -configuration Release \
             -destination generic/platform=iOS \
             -derivedDataPath ./Build \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
 
-      # 👇 第三步：上传你要的 Loop 3.2.1
-      - name: 上传安装包
+      - name: 上传 Loop 3.2.1
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-3.2.1-FINAL
+          name: Loop-3.2.1
           path: ./Build/Build/Products/Release-iphoneos/
