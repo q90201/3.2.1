@@ -1,47 +1,45 @@
-name: Build Loop
+name: Build Loop 3.2.1
+
 on:
-  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
-      - name: Checkout code with ALL submodules
+      - name: Checkout code with submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'
+          submodules: 'recursive'  # 关键：自动拉取 LoopKit 等子模块
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Force update all git submodules
-        run: git submodule update --init --recursive --force
-
-      - name: Setup Xcode
+      - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '15.0.1'
+          xcode-version: 'latest'
+
+      - name: Resolve Swift Package Dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies -project Loop.xcodeproj -scheme Loop
+
+      - name: Clean build
+        run: |
+          xcodebuild clean -project Loop.xcodeproj -scheme Loop -configuration Release
 
       - name: Build Loop
         run: |
-          xcodebuild clean archive \
-            -project Loop.xcodeproj \
-            -scheme Loop \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath build/Loop.xcarchive \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+          xcodebuild archive -project Loop.xcodeproj -scheme Loop -configuration Release -archivePath ${{ runner.workspace }}/Loop.xcarchive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 
-      - name: Export IPA
+      - name: Export IPA (可选)
         run: |
-          xcodebuild -exportArchive \
-            -archivePath build/Loop.xcarchive \
-            -exportPath build \
-            -exportOptionsPlist <(echo '{"method":"ad-hoc","signingStyle":"none"}')
+          xcodebuild -exportArchive -archivePath ${{ runner.workspace }}/Loop.xcarchive -exportPath ${{ runner.workspace }}/Loop -exportOptionsPlist exportOptions.plist
+        continue-on-error: true  # 如果没有证书，这一步会失败，但不影响 xcarchive 生成
 
-      - name: Upload IPA
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-IPA
-          path: build/*.ipa
+          name: Loop-Build
+          path: ${{ runner.workspace }}/Loop.xcarchive
