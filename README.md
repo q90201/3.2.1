@@ -38,3 +38,4 @@ For FAQs and other tips, refer to the [Wiki](https://github.com/LoopKit/Loop/wik
 # License and Code of Conduct
 
 Please read the [LICENSE](/LICENSE.md) and [CODE_OF_CONDUCT](/CODE_OF_CONDUCT.md)
+ 
