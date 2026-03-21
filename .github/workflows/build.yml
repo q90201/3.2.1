@@ -1,45 +1,45 @@
-name: Build Loop 3.2.1
-
+name: Build Loop
 on:
   push:
-    branches: [ main ]
-  pull_request:
     branches: [ main ]
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
-      - name: Checkout code with submodules
+      - name: Checkout code with ALL submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'  # 关键：自动拉取 LoopKit 等子模块
+          submodules: 'recursive'
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Xcode
+      - name: Force clone LoopKit into correct position
+        run: |
+          cd ${{ github.workspace }}
+          git clone https://github.com/LoopKit/LoopKit.git LoopKit
+          ls -la
+
+      - name: Set Xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: 'latest'
+          xcode-version: '16.1'
 
-      - name: Resolve Swift Package Dependencies
+      - name: Build Loop WITHOUT signing
         run: |
-          xcodebuild -resolvePackageDependencies -project Loop.xcodeproj -scheme Loop
+          xcodebuild archive \
+            -project Loop.xcodeproj \
+            -scheme Loop \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath Loop.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ALLOW_TARGETING_PRE_RELEASE_OS=YES
 
-      - name: Clean build
-        run: |
-          xcodebuild clean -project Loop.xcodeproj -scheme Loop -configuration Release
-
-      - name: Build Loop
-        run: |
-          xcodebuild archive -project Loop.xcodeproj -scheme Loop -configuration Release -archivePath ${{ runner.workspace }}/Loop.xcarchive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
-
-      - name: Export IPA (可选)
-        run: |
-          xcodebuild -exportArchive -archivePath ${{ runner.workspace }}/Loop.xcarchive -exportPath ${{ runner.workspace }}/Loop -exportOptionsPlist exportOptions.plist
-        continue-on-error: true  # 如果没有证书，这一步会失败，但不影响 xcarchive 生成
-
-      - name: Upload build artifacts
+      - name: Upload archive
         uses: actions/upload-artifact@v4
         with:
           name: Loop-Build
-          path: ${{ runner.workspace }}/Loop.xcarchive
+          path: "*.xcarchive"
