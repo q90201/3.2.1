@@ -10,21 +10,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
+          submodules: false  # 关闭会报错的子模块
 
-      - name: 修复子模块路径（关键！）
+      # 直接下载依赖，不需要任何登录
+      - name: Get LoopKit & LoopUI
         run: |
-          git submodule update --init --recursive
           cd ..
-          git clone https://github.com/LoopKit/LoopKit.git
-          git clone https://github.com/LoopKit/LoopUI.git
+          git clone https://github.com/LoopKit/LoopKit.git --depth 1
+          git clone https://github.com/LoopKit/LoopUI.git --depth 1
           cd -
 
-      - name: 清理缓存
-        run: rm -rf ~/Library/Developer/Xcode/DerivedData
-
-      - name: 开始构建
+      - name: Build
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
