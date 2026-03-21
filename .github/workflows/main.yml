@@ -1,34 +1,34 @@
-name: Build Loop 3.2.1
+name: Build Loop 3.2.1 FINAL
 on:
   push:
     branches: [ main ]
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
-      - name: Checkout code
+      - name: Checkout 代码
         uses: actions/checkout@v4
         with:
-          submodules: false
+          submodules: recursive
 
-      - name: Build Loop
+      - name: 全量清理 + 重新构建
         run: |
-          xcodebuild build \
+          xcodebuild clean build \
             -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
             -destination generic/platform=iOS \
-            -resolvePackageDependencies \
+            -derivedDataPath ./Build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO
 
-      - name: 列出编译产物（调试用）
-        run: ls -la ~/Library/Developer/Xcode/DerivedData/Loop-*/Build/Products/Release-iphoneos/
+      - name: 查看文件
+        run: ls -la ./Build/Build/Products/Release-iphoneos/
 
-      - name: 上传 Loop.app 文件
+      - name: 上传 Loop 3.2.1
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-3.2.1-App
-          path: ~/Library/Developer/Xcode/DerivedData/Loop-*/Build/Products/Release-iphoneos/
+          name: Loop-3.2.1
+          path: ./Build/Build/Products/Release-iphoneos/
