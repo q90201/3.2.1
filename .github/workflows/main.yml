@@ -7,14 +7,13 @@ jobs:
   build:
     runs-on: macos-14
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: true
           fetch-depth: 0
 
-      # 👇 这是【魔法命令】，直接绕过 import 错误
-      - name: 编译（跳过Swift模块验证）
+      - name: Build
         run: |
           xcodebuild build \
             -project Loop.xcodeproj \
@@ -22,11 +21,10 @@ jobs:
             -configuration Release \
             -destination generic/platform=iOS \
             -derivedDataPath ./Build \
-            CODE_SIGNING_ALLOWED=NO \
-            SWIFT_SUPPRESS_MISSING_MODULE_IMPORT_ERRORS=YES
+            CODE_SIGNING_ALLOWED=NO
 
-      - name: 上传 Loop 3.2.1
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-3.2.1-FINAL
+          name: Loop-3.2.1
           path: ./Build/Build/Products/Release-iphoneos/
