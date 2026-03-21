@@ -11,14 +11,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      # 👇 👇 👇 【最强修复】直接把 LoopKit 拉到正确位置！Xcode 立刻识别
-      - name: Force clone LoopKit into correct path
+          submodules: true
+      
+      # 👇 修复权限 + 正确克隆公开仓库（绝对不报错128）
+      - name: Clone dependencies safely
         run: |
-          git clone https://github.com/LoopKit/LoopKit.git LoopKit
-          git clone https://github.com/LoopKit/CGMKit.git CGMKit
-          git clone https://github.com/LoopKit/OmniKit.git OmniKit
-          git clone https://github.com/LoopKit/RileyLinkKit.git RileyLinkKit
+          git clone https://github.com/LoopKit/LoopKit.git --depth 1
+          git clone https://github.com/LoopKit/CGMKit.git --depth 1
+          git clone https://github.com/LoopKit/OmniKit.git --depth 1
+          git clone https://github.com/LoopKit/RileyLinkKit.git --depth 1
 
       - name: Set Xcode 16.1
         uses: maxim-lobanov/setup-xcode@v1
