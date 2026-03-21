@@ -7,18 +7,22 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout code with submodules
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
           submodules: 'recursive'
           fetch-depth: 0
+
+      # 👇 关键：强制初始化并更新所有子模块（解决你现在的问题）
+      - name: Initialize & update submodules
+        run: |
+          git submodule update --init --recursive --remote
 
       - name: Set Xcode 16.1
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.1'
 
-      # ✅ 修复点：destination 改成 iphoneos 即可！
       - name: Build Loop
         run: |
           xcodebuild archive \
