@@ -7,21 +7,26 @@ jobs:
   build:
     runs-on: macos-14
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
           submodules: true
+          fetch-depth: 0
 
-      - name: Setup Xcode 15.0
+      - name: Clean Derived Data
+        run: rm -rf ~/Library/Developer/Xcode/DerivedData
+
+      - name: Setup Xcode 14.3.1 (Stable for Loop 3.2.1)
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '15.0'
+          xcode-version: '14.3.1'
 
-      - name: Build
+      - name: Build and Archive
         run: |
           xcodebuild clean archive -project Loop.xcodeproj \
             -scheme Loop \
             -configuration Release \
+            -destination 'generic/platform=iOS' \
             -archivePath build/Loop.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
@@ -37,8 +42,9 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Upload IPA
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-IPA
+          name: Loop-3.2.1-IPA
           path: build/*.ipa
+          if-no-files-found: error
