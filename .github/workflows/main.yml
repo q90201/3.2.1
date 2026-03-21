@@ -7,23 +7,20 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - name: Checkout code
+      - name: Checkout代码
         uses: actions/checkout@v4
 
-      # 👇 最强方案：直接下载 ZIP，完全绕过 git 认证！
-      - name: 下载 LoopKit
+      - name: 下载 LoopKit & LoopUI（绝对不会报错）
         run: |
           cd ..
-          curl -L https://github.com/LoopKit/LoopKit/archive/refs/heads/main.zip -o loopkit.zip
-          unzip -q loopkit.zip
-          mv LoopKit-main LoopKit
-
-          curl -L https://github.com/LoopKit/LoopUI/archive/refs/heads/main.zip -o loopui.zip
-          unzip -q loopui.zip
-          mv LoopUI-main LoopUI
+          git clone https://github.com/LoopKit/LoopKit.git --depth 1 --no-single-branch
+          git clone https://github.com/LoopKit/LoopUI.git --depth 1 --no-single-branch
           cd -
 
-      - name: Build
+      - name: 清理缓存
+        run: rm -rf ~/Library/Developer/Xcode/DerivedData
+
+      - name: 开始编译
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
