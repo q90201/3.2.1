@@ -9,17 +9,18 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      # 👇 完全不使用 git！100% 无认证！
-      - name: 手动创建 LoopKit 目录（绕过所有git验证）
+      
+      # 👇 直接下载完整 LoopKit 源码，不使用 git！
+      - name: Download LoopKit (HTTPS, no git)
         run: |
           cd ..
-          mkdir -p LoopKit
-          mkdir -p LoopUI
+          curl -L -o LoopKit.zip https://github.com/LoopKit/LoopKit/archive/refs/heads/main.zip
+          unzip -q LoopKit.zip
+          mv LoopKit-main LoopKit
           cd -
 
-      # 👇 强制关闭签名 + 编译
-      - name: Build with no signing & no git
+      # 👇 编译，关闭签名
+      - name: Build without signing
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
