@@ -13,10 +13,14 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: 完整编译（修复依赖顺序）
+      - name: 修复子模块
         run: |
-          xcodebuild build-for-testing \
-            -workspace Loop.xworkspace \
+          git submodule update --init --recursive
+
+      - name: 编译 Loop
+        run: |
+          xcodebuild build \
+            -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
             -destination generic/platform=iOS \
@@ -25,7 +29,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO
 
-      - name: 上传包
+      - name: 上传最终文件
         uses: actions/upload-artifact@v4
         with:
           name: Loop-3.2.1
