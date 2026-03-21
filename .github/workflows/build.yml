@@ -6,21 +6,22 @@ jobs:
   build:
     runs-on: macos-14
     steps:
-      - name: Checkout code with submodules
+      - name: Checkout code with ALL submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'  # 这行是关键！自动拉取 LoopKit
+          submodules: 'recursive'
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Xcode 15.0.1
+      - name: Force update all git submodules
+        run: git submodule update --init --recursive --force
+
+      - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '15.0.1'
 
-      - name: Clean Derived Data
-        run: rm -rf ~/Library/Developer/Xcode/DerivedData
-
-      - name: Build and Archive Loop
+      - name: Build Loop
         run: |
           xcodebuild clean archive \
             -project Loop.xcodeproj \
@@ -37,14 +38,10 @@ jobs:
           xcodebuild -exportArchive \
             -archivePath build/Loop.xcarchive \
             -exportPath build \
-            -exportOptionsPlist <(echo '{"method":"ad-hoc","signingStyle":"none"}') \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            -exportOptionsPlist <(echo '{"method":"ad-hoc","signingStyle":"none"}')
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-Build
+          name: Loop-IPA
           path: build/*.ipa
-          if-no-files-found: error
