@@ -13,8 +13,8 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # 👇 用单行 echo 写入，彻底避免 YAML 多行语法问题
-      - name: Fix LoopKit in workspace
+      # 1. 修复工作区，加载 LoopKit
+      - name: Fix workspace
         run: |
           echo '<?xml version="1.0" encoding="UTF-8"?>
           <Workspace version = "1.0">
@@ -22,25 +22,25 @@ jobs:
             <FileRef location = "group:LoopKit/LoopKit.xcodeproj"></FileRef>
           </Workspace>' > Loop.xcworkspace/contents.xcworkspacedata
 
+      # 2. 【关键】给 LoopCore 添加 LoopKit 依赖
+      - name: Add LoopKit dependency to LoopCore
+        run: |
+          plutil -replace "targets.LoopCore.dependencies" -json '[{"productRef":{"productReference":"LoopKit","target":"LoopKit"}}]' Loop.xcodeproj/project.pbxproj
+
       - name: Set Xcode 16.1
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.1'
 
+      # 3. 编译
       - name: Build Loop
         run: |
-          xcodebuild archive \
+          xcodebuild build \
             -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
             -destination 'generic/platform=iphoneos' \
-            -archivePath Loop.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED="NO" \
-            CODE_SIGNING_ALLOWED="NO"
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Loop-Build
-          path: "*.xcarchive"
+            CODE_SIGNING_ALLOWED="NO" \
+            SKIP_SELF_VALIDATION=YES
