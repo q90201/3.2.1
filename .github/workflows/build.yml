@@ -7,13 +7,12 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout code (完整拉取子模块)
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 0
 
-      # 👇 强制把 LoopKit 子模块加载进 workspace（解决 no such module）
       - name: Fix LoopKit in workspace
         run: |
           cat > Loop.xcworkspace/contents.xcworkspacedata << 'EOF'
@@ -29,7 +28,7 @@ EOF
         with:
           xcode-version: '16.1'
 
-      - name: Build Loop (跳过签名)
+      - name: Build Loop
         run: |
           xcodebuild archive \
             -workspace Loop.xcworkspace \
@@ -41,7 +40,7 @@ EOF
             CODE_SIGNING_REQUIRED="NO" \
             CODE_SIGNING_ALLOWED="NO"
 
-      - name: Upload archive
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: Loop-Build
