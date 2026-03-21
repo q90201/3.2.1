@@ -1,4 +1,4 @@
-name: Build Loop 3.2.1 (Fixed LoopKit)
+name: Build Loop
 on:
   workflow_dispatch:
 
@@ -6,19 +6,19 @@ jobs:
   build:
     runs-on: macos-14
     steps:
-      - name: Checkout code WITH SUBMODULES
+      - name: Checkout code with submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'   # 👈 强制拉取 LoopKit 等所有子模块
+          submodules: 'recursive'  # 这行是关键！自动拉取 LoopKit
           fetch-depth: 0
-
-      - name: Clean Derived Data
-        run: rm -rf ~/Library/Developer/Xcode/DerivedData
 
       - name: Setup Xcode 15.0.1
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '15.0.1'
+
+      - name: Clean Derived Data
+        run: rm -rf ~/Library/Developer/Xcode/DerivedData
 
       - name: Build and Archive Loop
         run: |
@@ -45,6 +45,6 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Loop-3.2.1-Final
+          name: Loop-Build
           path: build/*.ipa
           if-no-files-found: error
