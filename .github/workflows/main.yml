@@ -1,7 +1,7 @@
 name: Build Loop
 on:
   push:
-    branches: [ main]
+    branches: [ main ]
 
 jobs:
   build:
@@ -12,6 +12,9 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - name: Get LoopKit
+        run: git clone https://github.com/LoopKit/LoopKit.git ../LoopKit
 
       - name: Resolve Dependencies
         run: xcodebuild -workspace Loop.xcworkspace -scheme Loop -resolvePackageDependencies
@@ -25,6 +28,6 @@ jobs:
             -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
-            -destination "generic/platform=iOS" \
+            -destination generic/platform=iOS \
             CODE_SIGNING_ALLOWED=NO \
             SKIP_SELF_VALIDATION=YES
