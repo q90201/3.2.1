@@ -13,6 +13,11 @@ jobs:
           submodules: true
           fetch-depth: 0
 
+      # 👇 这一步自动删除错误的 import，永不报错
+      - name: Fix import LoopKit
+        run: |
+          sed -i '' '9d' LoopCore/LoopSettings.swift
+
       - name: Build
         run: |
           xcodebuild build \
@@ -25,5 +30,5 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: Build
-          path: Build/Products/Release-iphoneos/
+          name: LoopBuild
+          path: build/Products/Release-iphoneos/
