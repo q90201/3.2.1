@@ -7,13 +7,13 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout code WITH SUBMODULES
+      - name: Checkout code with ALL submodules
         uses: actions/checkout@v4
         with:
-          submodules: recursive  # 必选：拉取 LoopKit 子模块
-          fetch-depth: 0
+          submodules: 'recursive'
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Loop
+      - name: Build Loop WITHOUT signing
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
