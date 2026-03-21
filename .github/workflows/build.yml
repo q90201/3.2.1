@@ -10,15 +10,19 @@ jobs:
       - name: Checkout code with ALL submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'
-          token: ${{ secrets.GITHUB_TOKEN }}
+          submodules: recursive
+          fetch-depth: 0
 
-      - name: Build Loop WITHOUT signing
+      - name: Show folders for debug
+        run: ls -la && ls -la LoopKit
+
+      - name: Build Loop
         run: |
-          xcodebuild build \
-            -workspace Loop.xcworkspace \
-            -scheme Loop \
+          xcodebuild clean build \
+            -workspace "Loop.xcworkspace" \
+            -scheme "Loop (Workspace)" \
             -configuration Release \
             -destination 'generic/platform=iphoneos' \
             CODE_SIGNING_ALLOWED=NO \
-            SKIP_SELF_VALIDATION=YES
+            SKIP_SELF_VALIDATION=YES \
+            ALL_TARGET_ARCHS=arm64
