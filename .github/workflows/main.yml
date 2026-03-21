@@ -15,3 +15,12 @@ jobs:
       - name: Build with Xcode
         run: |
           xcodebuild build -workspace Loop.xcworkspace -scheme Loop -configuration Release -destination generic/platform=iOS -resolvePackageDependencies CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: Loop-3.2.1-Build
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/Loop-*/Build/Products/Release-iphoneos/*.app
+            ~/Library/Developer/Xcode/DerivedData/Loop-*/Build/Products/Release-iphoneos/*.ipa
+          if-no-files-found: error
