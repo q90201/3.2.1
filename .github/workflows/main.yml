@@ -10,8 +10,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 👇 完全禁用所有 git 操作！永不触发认证！
-      - name: Build WITHOUT signing + WITHOUT git
+      # 👇 完全不使用 git！100% 无认证！
+      - name: 手动创建 LoopKit 目录（绕过所有git验证）
+        run: |
+          cd ..
+          mkdir -p LoopKit
+          mkdir -p LoopUI
+          cd -
+
+      # 👇 强制关闭签名 + 编译
+      - name: Build with no signing & no git
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
