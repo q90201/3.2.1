@@ -13,7 +13,7 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # 1. 修复工作区，加载 LoopKit
+      # 只修复工作区，让 Xcode 看到 LoopKit
       - name: Fix workspace
         run: |
           echo '<?xml version="1.0" encoding="UTF-8"?>
@@ -22,19 +22,23 @@ jobs:
             <FileRef location = "group:LoopKit/LoopKit.xcodeproj"></FileRef>
           </Workspace>' > Loop.xcworkspace/contents.xcworkspacedata
 
-      # 2. 【关键】给 LoopCore 添加 LoopKit 依赖
-      - name: Add LoopKit dependency to LoopCore
-        run: |
-          plutil -replace "targets.LoopCore.dependencies" -json '[{"productRef":{"productReference":"LoopKit","target":"LoopKit"}}]' Loop.xcodeproj/project.pbxproj
-
       - name: Set Xcode 16.1
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.1'
 
-      # 3. 编译
+      # 直接编译 LoopKit + Loop，自动解决依赖
       - name: Build Loop
         run: |
+          xcodebuild build \
+            -project LoopKit/LoopKit.xcodeproj \
+            -scheme LoopKit \
+            -configuration Release \
+            -destination 'generic/platform=iphoneos' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED="NO" \
+            CODE_SIGNING_ALLOWED="NO"
+
           xcodebuild build \
             -workspace Loop.xcworkspace \
             -scheme Loop \
@@ -42,5 +46,4 @@ jobs:
             -destination 'generic/platform=iphoneos' \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED="NO" \
-            CODE_SIGNING_ALLOWED="NO" \
-            SKIP_SELF_VALIDATION=YES
+            CODE_SIGNING_ALLOWED="NO"
