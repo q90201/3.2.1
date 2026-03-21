@@ -7,35 +7,41 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout code
+      - name: Checkout code (完整拉取子模块)
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 0
+
+      # 👇 强制把 LoopKit 子模块加载进 workspace（解决 no such module）
+      - name: Fix LoopKit in workspace
+        run: |
+          cat > Loop.xcworkspace/contents.xcworkspacedata << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace version = "1.0">
+  <FileRef location = "group:Loop.xcodeproj"></FileRef>
+  <FileRef location = "group:LoopKit/LoopKit.xcodeproj"></FileRef>
+</Workspace>
+EOF
 
       - name: Set Xcode 16.1
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.1'
 
-      - name: Clean Build
-        run: |
-          xcodebuild clean -workspace Loop.xcworkspace -scheme Loop
-
-      - name: Build Loop
+      - name: Build Loop (跳过签名)
         run: |
           xcodebuild archive \
             -workspace Loop.xcworkspace \
-            -scheme "Loop" \
+            -scheme Loop \
             -configuration Release \
             -destination 'generic/platform=iphoneos' \
             -archivePath Loop.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED="NO" \
-            CODE_SIGNING_ALLOWED="NO" \
-            SKIP_PACKAGE_LOADING="NO"
+            CODE_SIGNING_ALLOWED="NO"
 
-      - name: Upload artifact
+      - name: Upload archive
         uses: actions/upload-artifact@v4
         with:
           name: Loop-Build
