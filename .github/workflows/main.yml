@@ -10,13 +10,24 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: 构建（不检查依赖！直接编译！）
+      # 强制下载依赖，不走Git认证
+      - name: Download Dependencies
+        run: |
+          cd ..
+          git clone https://github.com/LoopKit/LoopKit.git --depth 1
+          git clone https://github.com/LoopKit/LoopUI.git --depth 1
+          cd -
+
+      # 👇 这一步是关键：完全关闭签名，跳过开发团队
+      - name: Build Without Signing
         run: |
           xcodebuild build \
             -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
             -destination generic/platform=iOS \
-            CODE_SIGN_ALLOWED=NO \
-            SKIP_SELF_VALIDATION=YES \
-            -quiet
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            ALLOW_TARGETING_SDK_DEVICE_MAC=NO \
+            SKIP_SELF_VALIDATION=YES
