@@ -7,24 +7,22 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - name: Checkout code with submodules
+      - name: Checkout code & submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'
+          submodules: 'true'       # 强制拉子模块
           fetch-depth: 0
 
-      - name: Set Xcode version
+      - name: Set Xcode 16.1
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.1'
 
-      - name: Show folders (debug)
-        run: ls -la
-
+      # 👇 这一步是关键：必须用 workspace
       - name: Build Loop
         run: |
           xcodebuild archive \
-            -project Loop.xcodeproj \
+            -workspace Loop.xcworkspace \
             -scheme Loop \
             -configuration Release \
             -destination 'generic/platform=iOS' \
