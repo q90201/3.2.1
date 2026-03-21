@@ -13,15 +13,14 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      # 👇 用单行 echo 写入，彻底避免 YAML 多行语法问题
       - name: Fix LoopKit in workspace
         run: |
-          cat > Loop.xcworkspace/contents.xcworkspacedata << 'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<Workspace version = "1.0">
-  <FileRef location = "group:Loop.xcodeproj"></FileRef>
-  <FileRef location = "group:LoopKit/LoopKit.xcodeproj"></FileRef>
-</Workspace>
-EOF
+          echo '<?xml version="1.0" encoding="UTF-8"?>
+          <Workspace version = "1.0">
+            <FileRef location = "group:Loop.xcodeproj"></FileRef>
+            <FileRef location = "group:LoopKit/LoopKit.xcodeproj"></FileRef>
+          </Workspace>' > Loop.xcworkspace/contents.xcworkspacedata
 
       - name: Set Xcode 16.1
         uses: maxim-lobanov/setup-xcode@v1
